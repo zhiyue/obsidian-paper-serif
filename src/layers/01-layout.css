@@ -1,0 +1,15 @@
+/* ============================================================
+ * LAYER 1 — Desktop wider content area
+ *
+ * Baseline defaults:
+ *   --line-width: 700px
+ *   --line-width-wide: 50rem (~800px)
+ *
+ * Scoped to body:not(.is-phone) so phones keep Obsidian's native
+ * responsive width while desktop & tablets get a roomy reading column.
+ * ============================================================ */
+
+body:not(.is-phone) {
+  --line-width: 1100px;
+  --line-width-wide: 1300px;
+}

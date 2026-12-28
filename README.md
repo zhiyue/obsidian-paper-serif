@@ -1,70 +1,69 @@
 # Paper Serif
 
-An Obsidian theme for people reading serious Chinese / CJK notes. Serif body, deep-navy text, Bringhurst-style indented blockquotes, paper background. Light mode focused; dark mode keeps Baseline's defaults.
-
-> **Status**: Tested on desktop Obsidian (macOS) only. Mobile is untested; non-macOS desktops should work but the recommended font (see below) must be installed manually.
-
-_Screenshot pending — will be added after first release._
+An Obsidian theme for reading serious Chinese / CJK notes. Serif body, deep-navy ink, Bringhurst-style indented blockquotes, warm paper background, and readable CJK tables. Light mode focused; dark mode keeps Baseline's defaults.
 
 ## What it does
 
 - **Noto Serif SC font stack** — CJK and Latin visually equal-height (falls back to Source Han Serif SC / Songti SC / STSong / 宋体)
 - **Deep-navy body color `#061e34`** instead of pure black — less harsh for long reading
 - **Paper background `#fafaf5`** — warmer than stark white, reduces glare
-- **Bringhurst-style blockquotes** — 2.5em left/right indent + subtle `rgba(0,0,0,0.035)` tint, no left bar
-- **Golden-ratio headings** — H1 1.7em / H2 1.3em / H3 1.15em / H4 1.05em (φ ≈ 1.618)
-- **Wider content area** — 1100px body line width (Obsidian default is 700px), 1300px for wide blocks
-- **Readable tables** — links and inline code never wrap mid-identifier; horizontal scrollbar is hidden but scrolling still works
-- **Refined inline code** — transparent background + thin `#e8ddc0` border instead of a yellow chip
+- **Bringhurst-style blockquotes** — 2.5em desktop (`1.1em` on phones) left/right indent + subtle `rgba(0,0,0,0.035)` tint, no left bar
+- **Golden-ratio headings** — H1 1.7em / H2 1.3em / H3 1.15em / H4 1.05em (`1.5em` H1 on phones)
+- **Wider desktop content area** — 1100px body line width / 1300px wide blocks on desktop & tablets (`body:not(.is-phone)`)
+- **Readable CJK tables** — `min-width: 5em` (`7em` first column) + `overflow-wrap: break-word` prevents vertical 1-character columns; thin horizontal scrollbar only appears on very wide tables; subtle zebra rows & header borders
+- **Refined inline code & links** — transparent inline code with thin `#e8ddc0` border; external-link `↗` arrow hidden in both Reading Mode and Live Preview
 
-## Not on the community theme browser
+## Install
 
-This theme is **not submitted** to the Obsidian community theme catalog. Install manually.
+### Option 1 — BRAT (recommended for Mac & iPhone, auto-updates)
 
-### Manual install
+1. In Obsidian: **Settings → Community plugins → Browse**, install and enable **BRAT** (Obsidian42 - BRAT).
+2. Open **Settings → BRAT → Add beta theme**, enter:
+   ```text
+   https://github.com/zhiyue/obsidian-paper-serif
+   ```
+3. Go to **Settings → Appearance → Themes** and select **Paper Serif**.
+4. Recommended: turn off **Translucent window** so the paper background stays solid.
 
-**Option 1 — git clone** (recommended, the folder name lands correctly):
+Whenever a new release is pushed to this repo, BRAT updates the theme automatically on both desktop and mobile.
+
+### Option 2 — Manual install (`git clone`)
 
 ```bash
 cd <your-vault>/.obsidian/themes
 git clone https://github.com/zhiyue/obsidian-paper-serif.git "Paper Serif"
 ```
 
-**Option 2 — ZIP download**:
+Or download `theme.css` and `manifest.json` from the latest [GitHub Release](https://github.com/zhiyue/obsidian-paper-serif/releases) into `<your-vault>/.obsidian/themes/Paper Serif/`.
 
-1. On the repo page: **Code → Download ZIP**
-2. Extract into `<your-vault>/.obsidian/themes/`
-3. **Rename** the extracted folder from `obsidian-paper-serif-main` (GitHub adds the `-main` / `-master` suffix) to `Paper Serif`
+### Recommended Fonts
 
-Then in Obsidian: **Settings → Appearance → Themes** and select Paper Serif. Also recommended: turn off **Translucent window** so the paper color stays solid.
+- **macOS**: `brew install --cask font-noto-serif-sc`
+- **iOS / iPadOS**: install `Noto Serif SC` (Variable TTF) via an iOS `.mobileconfig` font profile (or iFont / Fontcase), then restart Obsidian.
+- **Windows / Linux / Android**: install **Noto Serif SC** (or Source Han Serif SC) manually so the theme renders in a true CJK serif instead of falling back to sans-serif.
 
-### Fonts (important on Windows / Android / Linux)
+## Development & Maintenance
 
-For best CJK rendering, install **Noto Serif SC**. On macOS:
+Edit files under `src/layers/` (never edit generated `theme.css` directly):
+
+```text
+src/
+├── header.css                  # Theme banner & license header
+├── base/baseline.css           # Upstream Baseline v3.2.9 (verbatim)
+└── layers/
+    ├── 01-layout.css           # Desktop line-width overrides
+    ├── 02-table-readable.css   # CJK table layout & visual styling
+    ├── 03-paper-serif.css      # Paper background, typography, blockquotes, links, code
+    └── 04-mobile.css           # iPhone narrow-screen adjustments
+```
+
+Build and install locally into a vault:
 
 ```bash
-brew install --cask font-noto-serif-sc
+node build.mjs
+node build.mjs --install ~/kb
 ```
 
-Fallback chain if Noto Serif SC isn't installed:
+## Credits & License
 
-```
-Noto Serif SC → Source Han Serif SC → Songti SC → STSong → 宋体 → generic serif
-```
-
-- **macOS**: `Songti SC` ships with the OS, so the fallback stays a real serif. Install Noto Serif SC for CJK/Latin visual equal-height.
-- **Windows / Android / Linux**: these systems usually don't have any serif CJK font preinstalled. Without Noto Serif SC (or Source Han Serif SC) installed manually, the browser may fall through to sans-serif and the theme will look visually very different from the intended design. **Install Noto Serif SC first.**
-
-## Credits
-
-Derived from **[Baseline](https://github.com/aaaaalexis/obsidian-baseline)** by **[aaaaalexis](https://github.com/aaaaalexis)** (MIT). Paper Serif keeps Baseline's Style Settings integration, component styling, and Live Preview polish, and layers on:
-
-1. Wider content area (`--line-width: 1100px`, `--line-width-wide: 1300px`)
-2. Table readability (`white-space: nowrap` on links/code, hidden scrollbar on `.table-wrapper`)
-3. Paper Serif style layer — font stack, deep-navy color, indented blockquotes, golden-ratio heading sizes, external-link arrow hidden (both Reading Mode and Live Preview), inline-code restyled
-
-See [`LICENSE.baseline`](LICENSE.baseline) for Baseline's license, [`LICENSE`](LICENSE) for Paper Serif additions (also MIT).
-
-## License
-
-MIT on both layers.
+Derived from **[Baseline](https://github.com/aaaaalexis/obsidian-baseline)** by **[aaaaalexis](https://github.com/aaaaalexis)** (MIT). See [`LICENSE.baseline`](LICENSE.baseline) for Baseline's license and [`LICENSE`](LICENSE) for Paper Serif additions (MIT).

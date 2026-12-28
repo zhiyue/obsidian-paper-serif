@@ -1,0 +1,170 @@
+/* 表格可读性修正
+ *
+ * ============================================================
+ * 2026-07-27 重写布局部分（视觉部分原样保留）
+ * ============================================================
+ *
+ * 上一版的 bug：为了防止链接在 "/" "-" 处乱断（"duanyytop/agents-" 换行
+ * "radar"），给表格里所有 <a> 加了 white-space: nowrap。
+ *
+ * 副作用比原问题严重得多 —— 只要某列有一条长标题的链接，该列的最小宽度
+ * 就等于整条文字的宽度，table auto-layout 必须先满足它，剩下的列被压到
+ * min-content，中文的 min-content 就是「一个汉字」，于是整列竖排。
+ *
+ *   实测 wiki/self-hosted-proxy-vps-guide.md 的五列协议表（容器 1100px）：
+ *     修复前  协议=324 传输层=114 优势=96 劣势=88 来源=710  表宽 1333（溢出）
+ *     修复后  协议=192 传输层=110 优势=278 劣势=179 来源=341  表宽 1100
+ *     最高行高 305px → 89px
+ *
+ * 新方案：链接改为允许换行，靠 min-width 兜住列宽下限。
+ *
+ * min-width 取 5em / 首列 7em 是实测出来的平衡点：
+ *   - 再小（不设）10 列宽表最窄列会掉到 74px
+ *   - 再大（6em+）10 列宽表就会被迫横向滚动
+ *   5em 是唯一让「5 列长文表」和「10 列宽表」在 1100px 容器下都不溢出的档位
+ *
+ * 用 overflow-wrap: break-word 而不是 anywhere —— anywhere 会把 min-content
+ * 宽度算成单个字符，等于主动邀请浏览器压扁列，正是要避免的事。
+ *
+ * 覆盖 Reading 模式 (.markdown-rendered) 和 Live Preview (.cm-table-widget)
+ *
+ * ------------------------------------------------------------
+ * 试过但放弃的两个方案（别再重复踩）
+ * ------------------------------------------------------------
+ *
+ * 1) 用 :has() 按列数分级放松 min-width（7 列起 4em、9 列起 3.2em），
+ *    想让宽表也塞进正文宽度。实测两头不讨好：11 列表只挤出 209px，
+ *    仍然溢出（1109 vs 1100，就差 9px），最窄列却从 105px 掉回 76px、
+ *    总高从 1642px 涨到 1987px。宽表的宽度主要由内容 min-content 决定，
+ *    不是 min-width 造成的，所以调 min-width 根本压不下去。
+ *
+ * 2) 让宽表用 position:relative + left:50% + translateX(-50%) 突破正文行宽。
+ *    无侧边栏时效果很好（11 列表在 1400px 窗口下从横滚变完整显示），
+ *    但一开侧边栏就翻车：表格左右各越界 59–170px 被内容区裁掉。
+ *    根因是 CSS 拿不到「真实可用宽度」—— max-width 里的 100% 相对的是正文
+ *    容器（已被侧边栏压窄），100vw 又含侧边栏，两个都不对。
+ *    container query（给 .markdown-preview-view 加 container-type）理论上能
+ *    拿到正确宽度，但要在 Obsidian 核心布局容器上加 containment，
+ *    为 vault 里仅有的几个 9 列以上表格冒全局风险，不值得。
+ *
+ * 结论：≥9 列的表格在 1100px 正文宽下横向滚动是可接受结果 —— 上一版之所以
+ * 「不溢出」，靠的是把列压到 43px 让它根本没法读。
+ */
+
+
+/* ============================================================
+ * 1) 布局：列宽下限 + 允许长内容换行
+ * ============================================================ */
+
+.markdown-rendered table,
+.cm-table-widget table {
+  table-layout: auto;
+  width: 100%;
+}
+
+/* 每列的最小可读宽度，防止被长内容列挤成竖排单字 */
+.markdown-rendered table :is(th, td),
+.cm-table-widget table :is(th, td) {
+  min-width: 5em;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* 首列通常是名称 / 键，给多一点空间（"成本反噬" 不该断成两行） */
+.markdown-rendered table :is(th, td):first-child,
+.cm-table-widget table :is(th, td):first-child {
+  min-width: 7em;
+}
+
+/* inline code 是短标识符，仍然不断行 */
+.markdown-rendered table code,
+.cm-table-widget table code {
+  white-space: nowrap;
+}
+
+/* 链接允许换行。列宽有 min-width 兜底后，"duanyytop/agents-radar"
+ * 这类短标识符自然放得下，不会再出现上一版要解决的乱断问题 */
+.markdown-rendered table a,
+.cm-table-widget table a {
+  overflow-wrap: break-word;
+}
+
+
+/* ============================================================
+ * 2) 溢出兜底：超出正文行宽时横向滚动
+ * ============================================================
+ *
+ * 布局修好后绝大多数表格都能塞进正文宽度，真正溢出只剩「窄分屏 + 10 列以上」
+ * 这种极端情况。所以这里保留一条细滚动条作为「还有内容」的提示 ——
+ * 完全隐藏的话，用户会以为表格被截断了。
+ *
+ * 若仍嫌 macOS「始终显示滚动条」下常驻难看，把下面 scrollbar-width 改回
+ * none，并取消 ::-webkit-scrollbar 那段的注释即可完全隐藏。
+ */
+.markdown-rendered .table-wrapper,
+.cm-table-widget .table-wrapper {
+  overflow-x: auto;
+  /* 必须显式写 hidden，否则 overflow-x:auto 会让 overflow-y 隐式升级为 auto，
+   * 哪怕内容没溢出也会冒出垂直滚动条 */
+  overflow-y: hidden;
+
+  /* 细滚动条 + 透明轨道：不滚动时几乎不可见，可滚动时有明确提示 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--background-modifier-border) transparent;
+}
+
+/* 想彻底隐藏滚动条时，把上面 scrollbar-width 改成 none 并放开这段
+.markdown-rendered .table-wrapper::-webkit-scrollbar,
+.cm-table-widget .table-wrapper::-webkit-scrollbar {
+  display: none;
+}
+*/
+
+
+/* ============================================================
+ * 3) 视觉：边框 / 底色 / 斑马纹（沿用上一版，未改动）
+ * ============================================================ */
+
+/* 去掉主题自带的圆角（table / wrapper / th / td 全清） */
+.markdown-rendered table,
+.cm-table-widget table,
+.markdown-rendered .table-wrapper,
+.cm-table-widget .table-wrapper,
+.markdown-rendered table :is(th, td),
+.cm-table-widget table :is(th, td) {
+  border-radius: 0 !important;
+}
+
+/* 统一 cell padding */
+.markdown-rendered table :is(th, td),
+.cm-table-widget table :is(th, td) {
+  padding: 8px 12px;
+}
+
+/* 表头：底色 + 加粗 + 显式竖线边框（背景色会盖住默认边框） */
+.markdown-rendered table thead th,
+.cm-table-widget table thead th {
+  padding: 10px 12px !important;
+  background-color: var(--background-modifier-hover) !important;
+  font-weight: 600;
+  line-height: var(--line-height-normal);
+  border-right: 1px solid var(--background-modifier-border) !important;
+  border-bottom: 1px solid var(--background-modifier-border) !important;
+}
+.markdown-rendered table thead th:last-child,
+.cm-table-widget table thead th:last-child {
+  border-right: none !important;
+}
+
+/* 斑马纹：偶数行加浅底色，行多时不串行 */
+.markdown-rendered table tbody tr:nth-child(even),
+.cm-table-widget table tbody tr:nth-child(even) {
+  background-color: var(--background-secondary);
+}
+
+/* hover 高亮整行 */
+.markdown-rendered table tbody tr:hover,
+.cm-table-widget table tbody tr:hover {
+  background-color: var(--background-modifier-hover);
+}

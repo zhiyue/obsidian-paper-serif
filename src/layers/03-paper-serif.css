@@ -1,0 +1,335 @@
+/* UTGD 融合风 —— 以 utgd.net 样式为主 + 沿用 Tufte 风的"保留要素"
+ *
+ * 参考源: https://utgd.net/article/21325 的 article_mdc.css
+ * 前身: .obsidian/snippets/tufte-style.css（保留不删，可随时切回）
+ *
+ * 用户确认的三个关键决策：
+ *   - 行距 1.7（介于 Tufte 1.55 / utgd 原版 2em 之间）
+ *   - 字重 400（不用 utgd 原版 500 medium）
+ *   - 字体完全切换（不再混排 Palatino，所有 Latin 也走思源宋体）
+ *
+ * 做的事：
+ *   1) 纸色背景 #fafaf5（沿用 Tufte 的温度，utgd 原为纯白）
+ *   2) 正文：Noto Serif SC 思源宋体栈、字色 #061e34 深海蓝黑、
+ *      字距 0.03em、行距 1.7、字重 400
+ *   3) 标题降重：serif、层级字号、字重 400/500
+ *   4) 链接：内链 solid 灰 #888；外链 dotted 灰 #888，hover 变实线（克制路线）
+ *   5) UI 扩散：属性面板 / outgoing-link 栏 serif、外链 ↗ 图标隐藏
+ *   6) inline code：透明底 + 米灰细边 + 深海蓝字 + 圆角（B 档克制版）
+ *   7) 引用块：2px 深灰竖条 + 深灰字（无背景无彩色，学术克制）
+ *   8) 中文排版行为 + code 字体保护
+ *
+ * 不做（避免翻车 / 和风格冲突）：
+ *   - 代码块深黑底黄字（utgd 原版有，但和纸色背景气质冲突）
+ *   - 白卡片/桌布双层结构
+ *   - 首行缩进
+ *   - 表格重做（交给 table-readable snippet）
+ *   - hanging-punctuation（Chromium 不支持）
+ *   - 不改笔记内容（中英空格/弯引号/全半角是文案规范，CSS 管不到）
+ *
+ * 建议配合：关掉 Settings → Appearance → Translucent window
+ */
+
+
+/* ============================================================
+ * 1) 纸色背景
+ * ============================================================ */
+.theme-light .workspace-leaf-content[data-type="markdown"] .view-content,
+.theme-light .workspace-leaf-content[data-type="markdown"] .markdown-preview-view,
+.theme-light .workspace-leaf-content[data-type="markdown"] .markdown-source-view {
+  background-color: #fafaf5;
+}
+
+
+/* ============================================================
+ * 2) 正文：思源宋体 + 深海蓝 + 字距 + 行距 1.7 + 字重 400
+ * ============================================================ */
+.theme-light .markdown-rendered,
+.theme-light .markdown-source-view.mod-cm6 .cm-content {
+  font-family:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    "宋体",
+    serif;
+  color: #061e34;
+  font-size: 1.05em;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.7;
+}
+
+/* 段距 / 标题前后距 / 列表项间距 —— 沿用 Tufte 收紧版 */
+.theme-light .workspace-leaf-content[data-type="markdown"] .view-content {
+  --p-spacing: 1.2rem;
+  --heading-spacing: 1.5em;
+  --list-spacing: 0.1em;
+
+  /* Live Preview 下 Baseline 把 .HyperMD-quote 的 border 和 background 都
+   * 绑在 --blockquote-background-color 上；覆盖这个变量，让 LP 引用行
+   * 的整体色调和 Reading 模式 β 档的微灰底 rgba(0,0,0,0.035) 对齐 */
+  --blockquote-background-color: rgba(0, 0, 0, 0.035);
+
+  /* Reading 下 Baseline 用 blockquote::before 的绝对定位 + --blockquote-border-color
+   * (= var(--color-base-50) 中灰) 画左侧竖条。我在第 7 节虽然 display:none 了伪
+   * 元素，但 Obsidian snippet 偶尔热重载未触发；同时把颜色变量打成 transparent，
+   * 做双保险 —— 即使 display 规则没生效，竖条也"有形无色"，视觉上消失 */
+  --blockquote-border-color: transparent;
+
+  /* Baseline 默认 --link-color / --link-external-color 都是 var(--text-accent)
+   * 紫色。
+   *
+   * 坑：CSS 自定义属性的 inherit 是"继承父级计算值"——.view-content 的父级
+   * 是 body/.theme-light，那里 --link-color 就是紫色，所以 inherit 只会把
+   * 紫色继承下来，等于没覆盖。必须写具体色值 #061e34，和正文色一致 */
+  --link-color: #061e34;
+  --link-color-hover: #061e34;
+  --link-external-color: #061e34;
+  --link-external-color-hover: #061e34;
+}
+
+
+/* ============================================================
+ * 3) 标题：同 serif 字体栈 + 字号层级
+ * ============================================================ */
+.theme-light .markdown-rendered :is(h1, h2, h3, h4, h5, h6),
+.theme-light .markdown-source-view.mod-cm6 :is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4) {
+  font-family:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Songti SC",
+    "STSong",
+    serif;
+  color: #061e34;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* 字号按 Bringhurst 传统的"黄金比递减"调整：
+ * 原 1.8/1.4/1.2/1.05 层级偏均匀，改成 1.7/1.3/1.15/1.05 让 H1→H3
+ * 的间距更接近 φ=1.618 的递减比，视觉上更古典、每一级间距紧凑 */
+.theme-light .markdown-rendered h1 { font-size: 1.7em; font-weight: 500; }
+.theme-light .markdown-rendered h2 { font-size: 1.3em; }
+.theme-light .markdown-rendered h3 { font-size: 1.15em; }
+.theme-light .markdown-rendered h4 { font-size: 1.05em; }
+
+/* Obsidian inline-title（基于文件名渲染的页面顶部标题）*/
+.theme-light .inline-title {
+  font-family:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Songti SC",
+    "STSong",
+    serif;
+  color: #061e34;
+  font-weight: 500;
+  font-size: 1.7em;        /* 和 H1 保持对齐 */
+  letter-spacing: 0;
+}
+
+
+/* ============================================================
+ * 4) 链接：内链 solid 灰，外链 dashed 黄，hover 棕色+实线
+ * ============================================================ */
+.theme-light .markdown-rendered a:is(.internal-link, .external-link, [href]),
+.theme-light .markdown-source-view.mod-cm6 :is(.cm-link, .cm-hmd-internal-link, .cm-url) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #888;
+  text-underline-offset: 0.15em;
+}
+
+/* 外链：灰色 dotted 下划线（回到 Tufte 风克制方案）+ 隐藏 ↗ 图标
+ * hover 时 dotted → solid，不做变色
+ *
+ * 两处坑的最终修法：
+ *   1) .markdown-rendered scope 不够 —— Live Preview 也要覆盖
+ *   2) a.external-link 标签选择器匹配不到 LP —— DevTools dump 显示 LP 下
+ *      外链箭头的 host 是 <span class="...cm-url external-link">（空 span，
+ *      背景画 SVG 图标），不是 <a>。Reading 下才是 <a class="external-link">
+ *
+ * 统一用 .external-link 不限定标签，一举覆盖两种模式的 host */
+.theme-light .external-link {
+  background-image: none !important;   /* !important 硬覆盖 Obsidian 核心的
+                                        * linear-gradient(...) + url(svg) 图标 */
+  padding-inline-end: 0 !important;    /* 核心给图标预留的 0.9em 右侧空间 */
+  text-decoration-style: dotted;
+  text-decoration-color: #888;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.theme-light .external-link:hover {
+  text-decoration-style: solid;
+}
+
+
+/* ============================================================
+ * 5) UI 扩散：属性面板 / outgoing-link 栏 serif
+ * ============================================================ */
+.theme-light .metadata-container,
+.theme-light .metadata-container input,
+.theme-light .workspace-leaf-content[data-type="outgoing-link"],
+.theme-light .workspace-leaf-content[data-type="backlink"] {
+  font-family:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Songti SC",
+    "STSong",
+    serif;
+}
+
+
+/* ============================================================
+ * 6) inline code：浅黄底 + 深海蓝字 + 圆角（utgd 特征）
+ *    + 代码块/内联 code 字体保护
+ *
+ * :not(pre) > code 把 inline code 和 code block 里的 code 区分开 ——
+ * 只给 inline 加黄底，避免污染代码块
+ * ============================================================ */
+.theme-light .markdown-rendered :is(:not(pre) > code, kbd),
+.theme-light .markdown-source-view.mod-cm6 .cm-inline-code {
+  background-color: transparent;
+  color: #061e34;
+  border: 1px solid #e8ddc0;   /* 米灰细边，书卷感 */
+  border-radius: 3px;
+  padding: 0.05em 0.35em;      /* 上下极轻，避免 border 撑破行高 */
+  font-size: 0.88em;
+}
+
+/* 所有 code（含代码块）强制等宽字体，不被 serif 栈 cascade */
+.theme-light .markdown-rendered :is(code, pre, kbd),
+.theme-light .markdown-source-view.mod-cm6 :is(.cm-inline-code, .HyperMD-codeblock) {
+  font-family:
+    "GeistMono Nerd Font",
+    "GeistMono",
+    "JetBrains Mono",
+    Menlo,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+}
+
+/* 代码块底色和引用块用同一套灰度语言：rgba 黑叠加而非固定 hex，
+ * 不管纸色变成什么都自适应；比引用块（0.035）稍深一档（0.045），
+ * 让"技术内容块"的识别感强于"引文块"
+ * 边框 / 圆角 / padding 保留 Baseline 默认 */
+.theme-light .markdown-rendered pre {
+  background: rgba(0, 0, 0, 0.045) !important;
+}
+
+/* pre 内部的 code 元素继承透明，避免叠加底色 */
+.theme-light .markdown-rendered pre > code {
+  background: transparent !important;
+  border: none !important;
+}
+
+
+/* ============================================================
+ * 7) 引用块：米橙渐变 + 6px 黄竖条 + 灰文字（去 italic）
+ * ============================================================ */
+.theme-light .markdown-rendered blockquote {
+  /* Bringhurst 派的"左右缩进"块引文 + 微灰底色做第二层区分：
+   * 无竖条、不加边框，靠"两端缩进 + 稍小字号 + 深灰字 + 极浅灰底"
+   * 四层做区分 —— 灰度是 rgba 黑叠加，无论纸色怎么变都自适应
+   *
+   * !important 保留，防 Baseline 的 border-inline-start / ::before /
+   * border-radius 一套组合拳悄悄 override
+   *
+   * 关键：padding 用 padding-inline-start/end 逻辑属性（而非物理 shorthand
+   * `padding: 0.6em 2em`），因为 Baseline 用的是 padding-inline:
+   * calc(32px+thickness) 16px（逻辑 shorthand），物理和逻辑属性在 cascade
+   * 里是独立 slot，shorthand 混用容易互相盖不住。用同属性族类型直接对打更稳
+   *
+   * 缩进 2.5em 是因为中文字身宽比拉丁宽，2em 视觉上第一个字还是贴边，
+   * 加到 2.5em 左右两侧都比 Baseline 原版 34px 稍大一档，更有气势 */
+  background: rgba(0, 0, 0, 0.035) !important;   /* 纸色上视觉 ≈ #f4efe7 */
+  border-left: none !important;
+  border-radius: 0 !important;
+  color: #555;
+  font-style: normal;
+  padding-inline-start: 2.5em !important;
+  padding-inline-end: 2.5em !important;
+  padding-block: 0.6em !important;
+  margin: 1em 0 1.5em 0;
+  font-size: 0.95em;
+}
+
+/* Baseline 主题用 ::before 绝对定位画了一条灰色装饰条，和我加的
+ * border-left 会同时显示；!important 锁死 display: none */
+.theme-light .markdown-rendered blockquote::before {
+  display: none !important;
+}
+
+.theme-light .markdown-rendered blockquote p {
+  font-style: normal;   /* 确保段落不继承 italic */
+  color: inherit;
+}
+
+/* Live Preview 引用行：改回用 border 做缩进（和 Baseline 同机制）
+ *
+ * 前一版本用 padding-inline-start/end 没生效。根因：CodeMirror 6 把
+ * .cm-line 当内部布局单元，.cm-line 的 padding 由 CM 运行时管理，外部
+ * CSS 规则即使 !important 也盖不过。Baseline 原版刻意避开 padding 改用
+ * border-width 做左右缩进，就是这个原因。
+ *
+ * 现在改回 Baseline 同机制 —— border-width: 0 2.5em 0 2.5em：
+ *   - border-color 从 Baseline 规则里是 var(--blockquote-background-color)，
+ *     我们已在第 2 节把这变量覆盖成 rgba(0, 0, 0, 0.035)，所以 border 和
+ *     background 颜色自动统一成浅灰，视觉上"连成一块"无缝
+ *   - 2.5em ≈ 40px，比 Baseline 原 16px 大一档，不贴边
+ *   - 首末行用 border-top/bottom-width 加 0.6em（≈ 9.6px）对齐 Reading
+ *     的 padding-block: 0.6em，给引用块上下呼吸空间
+ *
+ * Reading 那边仍用 padding-inline —— <blockquote> 是标准 HTML 元素，
+ * padding 可靠，不需要借 border 绕 */
+.theme-light .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+  /* border-color 设为 transparent：border 只"占宽度不画颜色"。
+   *
+   * 坑：border-color 若和 background-color 同设为 rgba(0, 0, 0, 0.035)
+   * （Baseline 原版就这么干），两层半透明黑叠加 —— border 区视觉 ≈
+   * 0.069 黑，content 区 0.035 黑，blockquote 出现"外深内浅"双层矩形。
+   * Baseline 16px 窄看不出，扩到 40px 就暴露。
+   * 用 transparent 让 background 透过 border 区显示，整块统一 0.035 灰 */
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 0 2.5em 0 2.5em !important;
+  /* background-clip: border-box 保险：让 background 延伸到 border 外缘
+   * （默认应该就是 border-box，但 Baseline 可能改 padding-box，写死防御） */
+  background-clip: border-box !important;
+  background-color: rgba(0, 0, 0, 0.035) !important;
+  /* .cm-line 默认 content-box 时 40px border 会撑出 .cm-sizer 容器，
+   * overflow 后 border 被裁掉看不见；强制 border-box 确保 border
+   * 吃进 line width 内部 */
+  box-sizing: border-box !important;
+  color: #555;
+  font-style: normal;
+  font-size: 0.95em;
+}
+
+/* 首末行上下加 border 0.6em —— 和 Reading 的 padding-block: 0.6em 呼应
+ * Baseline 原规则用 :first-child + :has() 判定首末，照抄 */
+.theme-light .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:first-child,
+.theme-light .markdown-source-view.mod-cm6 .cm-sizer > div > div > *:not(.HyperMD-quote) + .cm-line.HyperMD-quote {
+  border-top-width: 0.6em !important;
+}
+
+.theme-light .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:last-child,
+.theme-light .markdown-source-view.mod-cm6 .cm-sizer > div > div > .cm-line.HyperMD-quote:has(+ *:not(.HyperMD-quote)) {
+  border-bottom-width: 0.6em !important;
+}
+
+
+/* ============================================================
+ * 8) 中文排版行为（沿用 Tufte 第 6 节）
+ * ============================================================ */
+.theme-light .markdown-rendered,
+.theme-light .markdown-source-view.mod-cm6 .cm-content {
+  text-spacing-trim: space-all;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}

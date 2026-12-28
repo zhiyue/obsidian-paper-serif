@@ -1,0 +1,31 @@
+/* ============================================================
+ * LAYER 4 — Mobile / iPhone narrow-screen refinements
+ *
+ * Keeps the paper reading tone on small screens while preventing
+ * wide desktop indents and padding from cramping 390px viewports.
+ * ============================================================ */
+
+body.is-phone.theme-light .markdown-rendered blockquote {
+  padding-inline-start: 1.1em !important;
+  padding-inline-end: 1.1em !important;
+}
+
+body.is-phone.theme-light .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+  border-width: 0 1.1em 0 1.1em !important;
+}
+
+body.is-phone.theme-light .markdown-rendered h1,
+body.is-phone.theme-light .inline-title {
+  font-size: 1.5em;
+}
+
+body.is-phone .markdown-rendered table :is(th, td),
+body.is-phone .cm-table-widget table :is(th, td) {
+  min-width: 4.5em;
+  padding: 6px 8px;
+}
+
+body.is-phone .markdown-rendered table :is(th, td):first-child,
+body.is-phone .cm-table-widget table :is(th, td):first-child {
+  min-width: 6em;
+}

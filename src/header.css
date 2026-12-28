@@ -1,0 +1,22 @@
+/*
+ * Paper Serif — an Obsidian theme for reading serious CJK notes
+ *
+ * Derived from Baseline by aaaaalexis (MIT license)
+ *   https://github.com/aaaaalexis/obsidian-baseline
+ *
+ * Paper Serif additions by zhiyue (MIT license):
+ *   1. Wider desktop content area (1100px line-width / 1300px line-width-wide)
+ *   2. Table readability (min-width guards, break-word links, thin scroll indicator, zebra rows)
+ *   3. Paper Serif reading layer
+ *      - Noto Serif SC font stack (serif body + headings + UI)
+ *      - Deep-navy body #061e34 + paper background #fafaf5
+ *      - Bringhurst-style blockquotes (2.5em desktop / 1.1em phone indent + subtle tint)
+ *      - Golden-ratio heading sizes (H1 1.7em ... H4 1.05em)
+ *      - Inline-code and external-link refinement
+ *   4. Mobile / iOS phone typography & spacing refinements
+ *
+ * Built from src/ via `node build.mjs` — edit files in src/layers/, not theme.css directly.
+ * See LICENSE.baseline for Baseline's license; LICENSE for Paper Serif additions.
+ *
+ * Recommended: Settings → Appearance → turn off Translucent window
+ */

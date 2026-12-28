@@ -2,6 +2,15 @@
 
 All notable changes to Paper Serif are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); dates in ISO 8601.
 
+## [1.1.0] — 2026-12-28
+
+### Changed
+
+- **Modular source & build pipeline**: Split `theme.css` into `src/base/baseline.css` + `src/layers/01..04` with a zero-dependency `node build.mjs` script (`--install <vault>` supported) so upstream Baseline updates and Paper Serif overrides stay cleanly separated.
+- **Rewritten CJK table layout (`02-table-readable.css`)**: Replaced `white-space: nowrap` on table links (which crushed adjacent Chinese columns into 1-character vertical stacks) with `min-width: 5em` (`7em` on first column) + `overflow-wrap: break-word`, zebra striping, explicit header borders, and a subtle thin horizontal scrollbar on wide tables.
+- **Mobile / iOS phone support (`01-layout.css`, `04-mobile.css`)**: Scoped wide desktop `--line-width` (`1100px / 1300px`) to `body:not(.is-phone)`, tightened blockquote indent to `1.1em` and table cell padding on `body.is-phone`, and adjusted phone H1/inline-title scale to `1.5em`.
+- **Distribution**: Added GitHub Release assets (`theme.css` + `manifest.json`) and BRAT one-click install & auto-update instructions for desktop and iOS.
+
 ## [1.0.0] — 2026-04-24
 
 Initial release.
