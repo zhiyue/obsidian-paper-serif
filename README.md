@@ -39,8 +39,12 @@ Or download `theme.css` and `manifest.json` from the latest [GitHub Release](htt
 ### Recommended Fonts
 
 - **macOS**: `brew install --cask font-noto-serif-sc`
-- **iOS / iPadOS**: install `Noto Serif SC` (Variable TTF) via an iOS `.mobileconfig` font profile (or iFont / Fontcase), then restart Obsidian.
-- **Windows / Linux / Android**: install **Noto Serif SC** (or Source Han Serif SC) manually so the theme renders in a true CJK serif instead of falling back to sans-serif.
+- **iOS / iPadOS**: install static OpenType **`Noto Serif CJK SC`** (Regular / Medium / Bold) via an iOS `.mobileconfig` font profile (iOS `com.apple.font` rejects variable TTF files), then restart Obsidian.
+- **Windows / Linux / Android**: install **Noto Serif SC** (or **Noto Serif CJK SC**) manually so the theme renders in a true CJK serif instead of falling back to sans-serif.
+
+### Customization (Style Settings)
+
+Install the **Style Settings** community plugin to customize Paper Serif visually under **Settings → Style Settings → Paper Serif** (paper background, ink color, font scale, line height, letter spacing, desktop line width, blockquote indent — EN & 中文 labels included).
 
 ## Development & Maintenance
 
@@ -49,15 +53,16 @@ Edit files under `src/layers/` (never edit generated `theme.css` directly):
 ```text
 src/
 ├── header.css                  # Theme banner & license header
-├── base/baseline.css           # Upstream Baseline v3.2.9 (verbatim)
+├── base/baseline.lock.json     # Pinned upstream Baseline version, URL & SHA-256
 └── layers/
-    ├── 01-layout.css           # Desktop line-width overrides
+    ├── 01-layout.css           # --ps-* theme tokens & desktop line-width overrides
     ├── 02-table-readable.css   # CJK table layout & visual styling
     ├── 03-paper-serif.css      # Paper background, typography, blockquotes, links, code
-    └── 04-mobile.css           # iPhone narrow-screen adjustments
+    ├── 04-mobile.css           # iPhone narrow-screen adjustments
+    └── 05-style-settings.css   # Bilingual Style Settings schema
 ```
 
-Build and install locally into a vault:
+Build (automatically downloads & verifies pinned Baseline into `.cache/`) and install locally into a vault:
 
 ```bash
 node build.mjs

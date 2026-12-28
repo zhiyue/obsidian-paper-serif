@@ -2,6 +2,14 @@
 
 All notable changes to Paper Serif are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/); dates in ISO 8601.
 
+## [1.1.1] — 2026-12-28
+
+### Changed
+
+- **Deduplicated upstream Baseline from Git**: Removed duplicate `src/base/baseline.css` from version control and replaced it with `src/base/baseline.lock.json` (version `3.2.9` + SHA-256). `node build.mjs` automatically downloads, verifies, and caches Baseline into `.cache/`.
+- **Style Settings support (`05-style-settings.css`)**: Extracted paper background, ink color, inline-code border, body scale, line height, letter spacing, desktop line widths, and blockquote indent into `--ps-*` CSS variables with a bilingual (EN / 中文) `/* @settings */` panel.
+- **iOS Noto Serif CJK SC font priority**: Promoted `"Noto Serif CJK SC"` ahead of `"Songti SC"` in the font stack so static OpenType profiles installed on iOS take precedence over macOS/iOS system Songti.
+
 ## [1.1.0] — 2026-12-28
 
 ### Changed

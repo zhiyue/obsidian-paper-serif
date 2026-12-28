@@ -1,15 +1,24 @@
 /* ============================================================
- * LAYER 1 — Desktop wider content area
+ * LAYER 1 — Paper Serif theme tokens & desktop content width
  *
- * Baseline defaults:
- *   --line-width: 700px
- *   --line-width-wide: 50rem (~800px)
- *
- * Scoped to body:not(.is-phone) so phones keep Obsidian's native
- * responsive width while desktop & tablets get a roomy reading column.
+ * All customizable tokens live here so users can tweak them via
+ * the Style Settings plugin (see 05-style-settings.css) without
+ * editing CSS directly. Defaults preserve exact Paper Serif visuals.
  * ============================================================ */
 
+.theme-light {
+  --ps-paper-bg: #fafaf5;
+  --ps-ink: #061e34;
+  --ps-font-size: 1.05em;
+  --ps-line-height: 1.7;
+  --ps-letter-spacing: 0.03em;
+  --ps-quote-indent: 2.5em;
+  --ps-inline-code-border: #e8ddc0;
+}
+
+/* Scoped to body:not(.is-phone) so phones keep Obsidian's native
+ * responsive width while desktop & tablets get a roomy reading column. */
 body:not(.is-phone) {
-  --line-width: 1100px;
-  --line-width-wide: 1300px;
+  --line-width: var(--ps-line-width, 1100px);
+  --line-width-wide: var(--ps-line-width-wide, 1300px);
 }

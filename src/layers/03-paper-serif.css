@@ -37,7 +37,7 @@
 .theme-light .workspace-leaf-content[data-type="markdown"] .view-content,
 .theme-light .workspace-leaf-content[data-type="markdown"] .markdown-preview-view,
 .theme-light .workspace-leaf-content[data-type="markdown"] .markdown-source-view {
-  background-color: #fafaf5;
+  background-color: var(--ps-paper-bg);
 }
 
 
@@ -48,17 +48,17 @@
 .theme-light .markdown-source-view.mod-cm6 .cm-content {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
-    "Noto Serif CJK SC",
     "宋体",
     serif;
-  color: #061e34;
-  font-size: 1.05em;
+  color: var(--ps-ink);
+  font-size: var(--ps-font-size);
   font-weight: 400;
-  letter-spacing: 0.03em;
-  line-height: 1.7;
+  letter-spacing: var(--ps-letter-spacing);
+  line-height: var(--ps-line-height);
 }
 
 /* 段距 / 标题前后距 / 列表项间距 —— 沿用 Tufte 收紧版 */
@@ -84,10 +84,10 @@
    * 坑：CSS 自定义属性的 inherit 是"继承父级计算值"——.view-content 的父级
    * 是 body/.theme-light，那里 --link-color 就是紫色，所以 inherit 只会把
    * 紫色继承下来，等于没覆盖。必须写具体色值 #061e34，和正文色一致 */
-  --link-color: #061e34;
-  --link-color-hover: #061e34;
-  --link-external-color: #061e34;
-  --link-external-color-hover: #061e34;
+  --link-color: var(--ps-ink);
+  --link-color-hover: var(--ps-ink);
+  --link-external-color: var(--ps-ink);
+  --link-external-color-hover: var(--ps-ink);
 }
 
 
@@ -98,11 +98,12 @@
 .theme-light .markdown-source-view.mod-cm6 :is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4) {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
     serif;
-  color: #061e34;
+  color: var(--ps-ink);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -119,11 +120,12 @@
 .theme-light .inline-title {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
     serif;
-  color: #061e34;
+  color: var(--ps-ink);
   font-weight: 500;
   font-size: 1.7em;        /* 和 H1 保持对齐 */
   letter-spacing: 0;
@@ -176,6 +178,7 @@
 .theme-light .workspace-leaf-content[data-type="backlink"] {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
@@ -193,8 +196,8 @@
 .theme-light .markdown-rendered :is(:not(pre) > code, kbd),
 .theme-light .markdown-source-view.mod-cm6 .cm-inline-code {
   background-color: transparent;
-  color: #061e34;
-  border: 1px solid #e8ddc0;   /* 米灰细边，书卷感 */
+  color: var(--ps-ink);
+  border: 1px solid var(--ps-inline-code-border);   /* 米灰细边，书卷感 */
   border-radius: 3px;
   padding: 0.05em 0.35em;      /* 上下极轻，避免 border 撑破行高 */
   font-size: 0.88em;
@@ -251,8 +254,8 @@
   border-radius: 0 !important;
   color: #555;
   font-style: normal;
-  padding-inline-start: 2.5em !important;
-  padding-inline-end: 2.5em !important;
+  padding-inline-start: var(--ps-quote-indent) !important;
+  padding-inline-end: var(--ps-quote-indent) !important;
   padding-block: 0.6em !important;
   margin: 1em 0 1.5em 0;
   font-size: 0.95em;
@@ -296,7 +299,7 @@
    * 用 transparent 让 background 透过 border 区显示，整块统一 0.035 灰 */
   border-style: solid !important;
   border-color: transparent !important;
-  border-width: 0 2.5em 0 2.5em !important;
+  border-width: 0 var(--ps-quote-indent) 0 var(--ps-quote-indent) !important;
   /* background-clip: border-box 保险：让 background 延伸到 border 外缘
    * （默认应该就是 border-box，但 Baseline 可能改 padding-box，写死防御） */
   background-clip: border-box !important;

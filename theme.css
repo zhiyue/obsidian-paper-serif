@@ -22,10 +22,10 @@
  */
 
 /* ============================================================
- * SECTION 1 — Baseline theme.css (included verbatim)
+ * SECTION 1 — Baseline 3.2.9 theme.css (included verbatim)
  *
- * Copyright (c) 2025 aaaaalexis — MIT License
- * https://github.com/aaaaalexis/obsidian-baseline
+ * Copyright (c) 2025 aaaaalexis / svnaxis — MIT License
+ * https://github.com/svnaxis/obsidian-baseline
  * Original license text: see LICENSE.baseline in this repository
  * ============================================================ */
 
@@ -3181,19 +3181,28 @@ settings:
  * ============================================================ */
 
 /* ============================================================
- * LAYER 1 — Desktop wider content area
+ * LAYER 1 — Paper Serif theme tokens & desktop content width
  *
- * Baseline defaults:
- *   --line-width: 700px
- *   --line-width-wide: 50rem (~800px)
- *
- * Scoped to body:not(.is-phone) so phones keep Obsidian's native
- * responsive width while desktop & tablets get a roomy reading column.
+ * All customizable tokens live here so users can tweak them via
+ * the Style Settings plugin (see 05-style-settings.css) without
+ * editing CSS directly. Defaults preserve exact Paper Serif visuals.
  * ============================================================ */
 
+.theme-light {
+  --ps-paper-bg: #fafaf5;
+  --ps-ink: #061e34;
+  --ps-font-size: 1.05em;
+  --ps-line-height: 1.7;
+  --ps-letter-spacing: 0.03em;
+  --ps-quote-indent: 2.5em;
+  --ps-inline-code-border: #e8ddc0;
+}
+
+/* Scoped to body:not(.is-phone) so phones keep Obsidian's native
+ * responsive width while desktop & tablets get a roomy reading column. */
 body:not(.is-phone) {
-  --line-width: 1100px;
-  --line-width-wide: 1300px;
+  --line-width: var(--ps-line-width, 1100px);
+  --line-width-wide: var(--ps-line-width-wide, 1300px);
 }
 
 /* 表格可读性修正
@@ -3406,7 +3415,7 @@ body:not(.is-phone) {
 .theme-light .workspace-leaf-content[data-type="markdown"] .view-content,
 .theme-light .workspace-leaf-content[data-type="markdown"] .markdown-preview-view,
 .theme-light .workspace-leaf-content[data-type="markdown"] .markdown-source-view {
-  background-color: #fafaf5;
+  background-color: var(--ps-paper-bg);
 }
 
 
@@ -3417,17 +3426,17 @@ body:not(.is-phone) {
 .theme-light .markdown-source-view.mod-cm6 .cm-content {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
-    "Noto Serif CJK SC",
     "宋体",
     serif;
-  color: #061e34;
-  font-size: 1.05em;
+  color: var(--ps-ink);
+  font-size: var(--ps-font-size);
   font-weight: 400;
-  letter-spacing: 0.03em;
-  line-height: 1.7;
+  letter-spacing: var(--ps-letter-spacing);
+  line-height: var(--ps-line-height);
 }
 
 /* 段距 / 标题前后距 / 列表项间距 —— 沿用 Tufte 收紧版 */
@@ -3453,10 +3462,10 @@ body:not(.is-phone) {
    * 坑：CSS 自定义属性的 inherit 是"继承父级计算值"——.view-content 的父级
    * 是 body/.theme-light，那里 --link-color 就是紫色，所以 inherit 只会把
    * 紫色继承下来，等于没覆盖。必须写具体色值 #061e34，和正文色一致 */
-  --link-color: #061e34;
-  --link-color-hover: #061e34;
-  --link-external-color: #061e34;
-  --link-external-color-hover: #061e34;
+  --link-color: var(--ps-ink);
+  --link-color-hover: var(--ps-ink);
+  --link-external-color: var(--ps-ink);
+  --link-external-color-hover: var(--ps-ink);
 }
 
 
@@ -3467,11 +3476,12 @@ body:not(.is-phone) {
 .theme-light .markdown-source-view.mod-cm6 :is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3, .HyperMD-header-4) {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
     serif;
-  color: #061e34;
+  color: var(--ps-ink);
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -3488,11 +3498,12 @@ body:not(.is-phone) {
 .theme-light .inline-title {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
     serif;
-  color: #061e34;
+  color: var(--ps-ink);
   font-weight: 500;
   font-size: 1.7em;        /* 和 H1 保持对齐 */
   letter-spacing: 0;
@@ -3545,6 +3556,7 @@ body:not(.is-phone) {
 .theme-light .workspace-leaf-content[data-type="backlink"] {
   font-family:
     "Noto Serif SC",
+    "Noto Serif CJK SC",
     "Source Han Serif SC",
     "Songti SC",
     "STSong",
@@ -3562,8 +3574,8 @@ body:not(.is-phone) {
 .theme-light .markdown-rendered :is(:not(pre) > code, kbd),
 .theme-light .markdown-source-view.mod-cm6 .cm-inline-code {
   background-color: transparent;
-  color: #061e34;
-  border: 1px solid #e8ddc0;   /* 米灰细边，书卷感 */
+  color: var(--ps-ink);
+  border: 1px solid var(--ps-inline-code-border);   /* 米灰细边，书卷感 */
   border-radius: 3px;
   padding: 0.05em 0.35em;      /* 上下极轻，避免 border 撑破行高 */
   font-size: 0.88em;
@@ -3620,8 +3632,8 @@ body:not(.is-phone) {
   border-radius: 0 !important;
   color: #555;
   font-style: normal;
-  padding-inline-start: 2.5em !important;
-  padding-inline-end: 2.5em !important;
+  padding-inline-start: var(--ps-quote-indent) !important;
+  padding-inline-end: var(--ps-quote-indent) !important;
   padding-block: 0.6em !important;
   margin: 1em 0 1.5em 0;
   font-size: 0.95em;
@@ -3665,7 +3677,7 @@ body:not(.is-phone) {
    * 用 transparent 让 background 透过 border 区显示，整块统一 0.035 灰 */
   border-style: solid !important;
   border-color: transparent !important;
-  border-width: 0 2.5em 0 2.5em !important;
+  border-width: 0 var(--ps-quote-indent) 0 var(--ps-quote-indent) !important;
   /* background-clip: border-box 保险：让 background 延伸到 border 外缘
    * （默认应该就是 border-box，但 Baseline 可能改 padding-box，写死防御） */
   background-clip: border-box !important;
@@ -3734,3 +3746,110 @@ body.is-phone .markdown-rendered table :is(th, td):first-child,
 body.is-phone .cm-table-widget table :is(th, td):first-child {
   min-width: 6em;
 }
+
+/* @settings
+
+name: Paper Serif
+id: paper-serif-style
+settings:
+    -
+        id: ps-colors-heading
+        title: Colors
+        title.zh: 纸色与墨色
+        type: heading
+        level: 2
+        collapsed: false
+    -
+        id: ps-paper-bg
+        title: Paper background
+        title.zh: 纸色背景
+        description: Background color for light-mode reading and editing views
+        description.zh: 浅色阅读与编辑区的纸张底色
+        type: variable-color
+        format: hex
+        default: '#fafaf5'
+    -
+        id: ps-ink
+        title: Ink color
+        title.zh: 正文墨色
+        description: Deep-navy body, heading, and link color
+        description.zh: 正文、标题与链接文字颜色
+        type: variable-color
+        format: hex
+        default: '#061e34'
+    -
+        id: ps-inline-code-border
+        title: Inline code border
+        title.zh: 行内代码边框色
+        type: variable-color
+        format: hex
+        default: '#e8ddc0'
+    -
+        id: ps-typography-heading
+        title: Typography & Layout
+        title.zh: 排版与版心
+        type: heading
+        level: 2
+        collapsed: false
+    -
+        id: ps-font-size
+        title: Body font scale
+        title.zh: 正文字号倍率
+        type: variable-number-slider
+        default: 1.05
+        min: 0.9
+        max: 1.3
+        step: 0.05
+        format: em
+    -
+        id: ps-line-height
+        title: Line height
+        title.zh: 正文行距
+        type: variable-number-slider
+        default: 1.7
+        min: 1.4
+        max: 2.1
+        step: 0.05
+    -
+        id: ps-letter-spacing
+        title: Letter spacing
+        title.zh: 字距
+        type: variable-number-slider
+        default: 0.03
+        min: 0
+        max: 0.08
+        step: 0.01
+        format: em
+    -
+        id: ps-line-width
+        title: Desktop line width
+        title.zh: 桌面正文宽度
+        description: Ignored on phones
+        description.zh: 仅桌面与平板生效，手机自动自适应
+        type: variable-number-slider
+        default: 1100
+        min: 650
+        max: 1500
+        step: 50
+        format: px
+    -
+        id: ps-line-width-wide
+        title: Desktop wide block width
+        title.zh: 桌面宽块宽度
+        type: variable-number-slider
+        default: 1300
+        min: 800
+        max: 1800
+        step: 50
+        format: px
+    -
+        id: ps-quote-indent
+        title: Desktop blockquote indent
+        title.zh: 桌面引用左右缩进
+        type: variable-number-slider
+        default: 2.5
+        min: 1
+        max: 4
+        step: 0.25
+        format: em
+*/
